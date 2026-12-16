@@ -1,0 +1,20 @@
+steps:
+  # Step 1: Build Docker image
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+      - 'build'
+      - '-t'
+      - 'us-central1-docker.pkg.dev/$PROJECT_ID/my-repo/hello-sboot-docker:$BUILD_ID'
+      - '.'
+
+  # Step 2: Push Docker image
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+      - 'push'
+      - 'us-central1-docker.pkg.dev/$PROJECT_ID/my-repo/hello-sboot-docker:$BUILD_ID'
+
+images:
+  - 'us-central1-docker.pkg.dev/$PROJECT_ID/my-repo/hello-sboot-docker:$BUILD_ID'
+
+options:
+  logging: CLOUD_LOGGING_ONLY
