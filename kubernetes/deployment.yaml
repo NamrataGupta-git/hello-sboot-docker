@@ -1,0 +1,19 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hello-sboot-docker
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: hello-sboot-docker
+  template:
+    metadata:
+      labels:
+        app: hello-sboot-docker
+    spec:
+      containers:
+        - name: hello-sboot-docker
+          image: us-central1-docker.pkg.dev/project-4f4648a6-bab6-47a6-83b/my-repo/hello-sboot-docker:76015510-8aa3-47d3-8aa0-c176625a59de
+          ports:
+            - containerPort: 8080

@@ -1,6 +1,7 @@
 steps:
   # Step 1: Build Docker image
   - name: 'gcr.io/cloud-builders/docker'
+    id: 'Build'
     args:
       - 'build'
       - '-t'
@@ -9,12 +10,33 @@ steps:
 
   # Step 2: Push Docker image
   - name: 'gcr.io/cloud-builders/docker'
+    id: 'Push'
     args:
       - 'push'
       - 'us-central1-docker.pkg.dev/$PROJECT_ID/my-repo/hello-sboot-docker:$BUILD_ID'
+
+    # Step 3: Deploy to GKE
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk:slim'
+    id: 'Deploy'
+    entrypoint: 'bash'
+    args:
+      - '-c'
+      - |
+        gcloud container clusters get-credentials my-gke-cluster \
+          --region us-central1 \
+          --project $PROJECT_ID
+
+        kubectl apply -f kubernetes/deployment.yaml
+        kubectl apply -f kubernetes/service.yaml
+
+        kubectl set image deployment/hello-sboot-docker \
+          hello-sboot-docker=us-central1-docker.pkg.dev/$PROJECT_ID/my-repo/hello-sboot-docker:$SHORT_SHA
+
+        kubectl rollout status deployment/hello-sboot-docker --timeout=300s
 
 images:
   - 'us-central1-docker.pkg.dev/$PROJECT_ID/my-repo/hello-sboot-docker:$BUILD_ID'
 
 options:
   logging: CLOUD_LOGGING_ONLY
+  
