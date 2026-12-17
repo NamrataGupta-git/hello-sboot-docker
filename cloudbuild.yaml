@@ -1,5 +1,5 @@
 steps:
-  # Step 1: Build Docker image
+  # Step 1: Build
   - name: 'gcr.io/cloud-builders/docker'
     id: 'Build'
     args:
@@ -8,15 +8,15 @@ steps:
       - 'us-central1-docker.pkg.dev/$PROJECT_ID/my-repo/hello-sboot-docker:$BUILD_ID'
       - '.'
 
-  # Step 2: Push Docker image
+  # Step 2: Push
   - name: 'gcr.io/cloud-builders/docker'
     id: 'Push'
     args:
       - 'push'
       - 'us-central1-docker.pkg.dev/$PROJECT_ID/my-repo/hello-sboot-docker:$BUILD_ID'
 
-  # Step 3: Deploy to GKE
-  - name: 'gcr.io/google.com/cloudsdktool/google-cloud-cli:stable'
+  # Step 3: Deploy
+  - name: 'gcr.io/google.com/cloudsdktool/google-cloud-cli:latest'
     id: 'Deploy'
     entrypoint: 'bash'
     args:
@@ -24,10 +24,7 @@ steps:
       - |
         set -e
 
-        echo "Installing GKE authentication plugin..."
-        gcloud components install gke-gcloud-auth-plugin --quiet
-
-        echo "Verifying plugin..."
+        echo "Checking GKE authentication plugin..."
         gke-gcloud-auth-plugin --version
 
         echo "Connecting to GKE..."
@@ -35,7 +32,7 @@ steps:
           --region us-central1 \
           --project $PROJECT_ID
 
-        echo "Deploying Kubernetes manifests..."
+        echo "Applying Kubernetes manifests..."
         kubectl apply -f kubernetes/deployment.yaml
         kubectl apply -f kubernetes/service.yaml
 

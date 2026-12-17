@@ -51,6 +51,8 @@ by the [core/account] property. Add role="roles/container.clusterViewer"
  with kubectl by following 
  https://cloud.google.com/kubernetes-engine/docs/how-to/cluster-access-for-kubectl#install_plugin
 */
-
+/*
+Use the Google Cloud CLI :latest image for your Cloud Build Deploy step:
+*/
 
 
