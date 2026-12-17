@@ -15,23 +15,36 @@ steps:
       - 'push'
       - 'us-central1-docker.pkg.dev/$PROJECT_ID/my-repo/hello-sboot-docker:$BUILD_ID'
 
-    # Step 3: Deploy to GKE
-  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk:slim'
+  # Step 3: Deploy to GKE
+  - name: 'gcr.io/google.com/cloudsdktool/google-cloud-cli:stable'
     id: 'Deploy'
     entrypoint: 'bash'
     args:
       - '-c'
       - |
+        set -e
+
+        echo "Installing GKE authentication plugin..."
+        apt-get update
+        apt-get install -y google-cloud-cli-gke-gcloud-auth-plugin kubectl
+
+        echo "Verifying plugin installation..."
+        gke-gcloud-auth-plugin --version
+
+        echo "Connecting to GKE cluster..."
         gcloud container clusters get-credentials my-gke-cluster \
           --region us-central1 \
           --project $PROJECT_ID
 
+        echo "Applying Kubernetes manifests..."
         kubectl apply -f kubernetes/deployment.yaml
         kubectl apply -f kubernetes/service.yaml
 
+        echo "Updating deployment image..."
         kubectl set image deployment/hello-sboot-docker \
-          hello-sboot-docker=us-central1-docker.pkg.dev/$PROJECT_ID/my-repo/hello-sboot-docker:$SHORT_SHA
+          hello-sboot-docker=us-central1-docker.pkg.dev/$PROJECT_ID/my-repo/hello-sboot-docker:$BUILD_ID
 
+        echo "Checking rollout status..."
         kubectl rollout status deployment/hello-sboot-docker --timeout=300s
 
 images:
@@ -39,4 +52,3 @@ images:
 
 options:
   logging: CLOUD_LOGGING_ONLY
-  

@@ -35,9 +35,22 @@ Navigate to IAM & Admin → IAM.
 Identify the service account used by Cloud Build.
 Grant it the Artifact Registry Writer role (roles/artifactregistry.writer), preferably on the specific repository.
 Ensure it can write build logs to Cloud Logging.
+
+// manually created a GKE cluster for deployment
+
+ERROR: (gcloud.container.clusters.get-credentials) ResponseError: code=403, message=Required 
+"container.clusters.get" permission(s) for "projects/project-4f4648a6-bab6-47a6-83b
+/locations/us-central1/clusters/my-gke-cluster". This command is authenticated as 
+507485193043-compute@developer.gserviceaccount.com which is the active account specified 
+by the [core/account] property. Add role="roles/container.clusterViewer"
 */
 
-
+/*
+ "Deploy": CRITICAL: ACTION REQUIRED: gke-gcloud-auth-plugin, which is needed for continued use 
+ of kubectl, was not found or is not executable. Install gke-gcloud-auth-plugin for use 
+ with kubectl by following 
+ https://cloud.google.com/kubernetes-engine/docs/how-to/cluster-access-for-kubectl#install_plugin
+*/
 
 
 
