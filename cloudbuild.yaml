@@ -25,18 +25,17 @@ steps:
         set -e
 
         echo "Installing GKE authentication plugin..."
-        apt-get update
-        apt-get install -y google-cloud-cli-gke-gcloud-auth-plugin kubectl
+        gcloud components install gke-gcloud-auth-plugin --quiet
 
-        echo "Verifying plugin installation..."
+        echo "Verifying plugin..."
         gke-gcloud-auth-plugin --version
 
-        echo "Connecting to GKE cluster..."
+        echo "Connecting to GKE..."
         gcloud container clusters get-credentials my-gke-cluster \
           --region us-central1 \
           --project $PROJECT_ID
 
-        echo "Applying Kubernetes manifests..."
+        echo "Deploying Kubernetes manifests..."
         kubectl apply -f kubernetes/deployment.yaml
         kubectl apply -f kubernetes/service.yaml
 
@@ -44,7 +43,7 @@ steps:
         kubectl set image deployment/hello-sboot-docker \
           hello-sboot-docker=us-central1-docker.pkg.dev/$PROJECT_ID/my-repo/hello-sboot-docker:$BUILD_ID
 
-        echo "Checking rollout status..."
+        echo "Checking rollout..."
         kubectl rollout status deployment/hello-sboot-docker --timeout=300s
 
 images:
